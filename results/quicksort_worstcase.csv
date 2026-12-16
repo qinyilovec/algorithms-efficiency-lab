@@ -1,0 +1,11 @@
+﻿case,n,time_s
+first_pivot_sorted,1000,0.00988200
+first_pivot_sorted,2000,0.03825420
+first_pivot_sorted,4000,0.15375310
+first_pivot_sorted,8000,0.62329750
+first_pivot_sorted,16000,2.49474950
+random_pivot_sorted,1000,0.00070780
+random_pivot_sorted,2000,0.00156640
+random_pivot_sorted,4000,0.00323130
+random_pivot_sorted,8000,0.00705910
+random_pivot_sorted,16000,0.01425660
