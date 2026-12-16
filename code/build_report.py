@@ -255,6 +255,63 @@ def fit_round(x):
     return "—" if x is None else f"{x:.2f}"
 
 
+def add_cover_info_table(rows, date_text, label_w=3.4, value_w=6.0):
+    """封面信息块：标签 + 底边框横线 + 值左对齐，整块居中；日期单独成行。"""
+    from docx.enum.table import WD_ALIGN_VERTICAL
+    tbl = doc.add_table(rows=len(rows), cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tbl.autofit = False
+    tblPr = tbl._tbl.tblPr
+    borders = OxmlElement("w:tblBorders")
+    for edge in ("top", "left", "bottom", "right", "insideH", "insideV"):
+        e = OxmlElement(f"w:{edge}")
+        e.set(qn("w:val"), "nil")
+        borders.append(e)
+    tblPr.append(borders)
+    layout = OxmlElement("w:tblLayout")
+    layout.set(qn("w:type"), "fixed")
+    tblPr.append(layout)
+    tw = OxmlElement("w:tblW")
+    tw.set(qn("w:w"), str(int((label_w + value_w) * 567)))
+    tw.set(qn("w:type"), "dxa")
+    tblPr.append(tw)
+    tbl.columns[0].width = Cm(label_w)
+    tbl.columns[1].width = Cm(value_w)
+    for i, (label, val) in enumerate(rows):
+        row = tbl.rows[i]
+        row._tr.get_or_add_trPr().append(OxmlElement("w:cantSplit"))
+        lc, vc = row.cells
+        lc.width = Cm(label_w)
+        vc.width = Cm(value_w)
+        lc.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        vc.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
+        lp = lc.paragraphs[0]
+        lp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+        lp.paragraph_format.space_before = Pt(4)
+        lp.paragraph_format.space_after = Pt(4)
+        r1 = lp.add_run(label + "：")
+        set_run_font(r1, 13, False)
+        vp = vc.paragraphs[0]
+        vp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        vp.paragraph_format.space_before = Pt(4)
+        vp.paragraph_format.space_after = Pt(4)
+        r2 = vp.add_run(val)
+        set_run_font(r2, 13, False)
+        tcPr = vc._tc.get_or_add_tcPr()
+        cb = OxmlElement("w:tcBorders")
+        bb = OxmlElement("w:bottom")
+        bb.set(qn("w:val"), "single"); bb.set(qn("w:sz"), "6")
+        bb.set(qn("w:space"), "0"); bb.set(qn("w:color"), "808080")
+        cb.append(bb)
+        tcPr.append(cb)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.left_indent = Cm(3.0)
+    p.paragraph_format.space_before = Pt(8)
+    r = p.add_run(date_text)
+    set_run_font(r, 13, False)
+
+
 # --------------------------------------------------------------------------
 # 数据准备
 # --------------------------------------------------------------------------
@@ -297,18 +354,6 @@ sec.left_margin = Cm(2.8)
 sec.right_margin = Cm(2.8)
 add_page_number(sec)
 
-for _ in range(4):
-    doc.add_paragraph()
-
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = p.add_run("高级算法")
-set_run_font(r, 30, True, HEAD_EA, HEAD_EA, RGBColor(0x1F, 0x3B, 0x66))
-
-p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = p.add_run("课程实验报告")
-set_run_font(r, 22, True, HEAD_EA, HEAD_EA, RGBColor(0x1F, 0x3B, 0x66))
-
-doc.add_paragraph()
 p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = p.add_run("两个经典算法的多方案求解与效率分析")
 set_run_font(r, 17, True, HEAD_EA, HEAD_EA)
@@ -320,16 +365,10 @@ set_run_font(r, 14, False, HEAD_EA, HEAD_EA, RGBColor(0x40, 0x40, 0x40))
 for _ in range(6):
     doc.add_paragraph()
 
-info = [("课程名称", "高级算法"), ("实验题目", "对两个熟悉问题的多算法实现与效率分析"),
-        ("姓　　名", "qinyi"), ("学　　号", "1"),
-        ("专　　业", "人工智能"), ("完成日期", "2026 年 12 月")]
-for k, v in info:
-    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p.paragraph_format.line_spacing = 1.8
-    r1 = p.add_run(k + "：")
-    set_run_font(r1, 13, True)
-    r2 = p.add_run(v)
-    set_run_font(r2, 13)
+add_cover_info_table(
+    [("课程名称", "高级算法"), ("姓名", "qinyi"), ("学号", "1"), ("专业", "人工智能")],
+    "完成日期：2026 年 12 月",
+)
 
 doc.add_page_break()
 
