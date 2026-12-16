@@ -321,8 +321,8 @@ for _ in range(6):
     doc.add_paragraph()
 
 info = [("课程名称", "高级算法"), ("实验题目", "对两个熟悉问题的多算法实现与效率分析"),
-        ("姓　　名", "____________________"), ("学　　号", "____________________"),
-        ("专　　业", "____________________"), ("完成日期", "2026 年 12 月")]
+        ("姓　　名", "qinyi"), ("学　　号", "1"),
+        ("专　　业", "人工智能"), ("完成日期", "2026 年 12 月")]
 for k, v in info:
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.line_spacing = 1.8
